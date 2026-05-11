@@ -1,0 +1,6 @@
+# System conventions
+*.localignore
+node_modules/
+.next/
+.env
+.env.local
