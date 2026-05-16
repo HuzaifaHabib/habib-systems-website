@@ -85,8 +85,8 @@ export default function Header() {
       </div>
 
       {/* Mobile Menu */}
-      <div className={`lg:hidden ${isMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'} transition-all duration-300`}>
-        <div className="bg-navy-800 border-t border-white/10 px-4 py-6 space-y-4">
+      <div className={`lg:hidden fixed inset-x-0 top-16 z-40 ${isMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'} transition-all duration-300`}>
+        <div className="bg-navy-800 border-t border-white/10 border-b backdrop-blur-xl px-4 py-6 space-y-4">
           <div className="space-y-2">
             <p className="text-sm text-slate-500 font-medium px-4">Services</p>
             {services.map((service) => (

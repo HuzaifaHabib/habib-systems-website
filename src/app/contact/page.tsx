@@ -37,23 +37,79 @@ export default function ContactPage() {
     budget: '',
     timeline: '',
   })
+  const [errors, setErrors] = useState<Record<string, string>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
 
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {}
+
+    if (!formData.name.trim()) {
+      newErrors.name = 'Name is required'
+    } else if (formData.name.trim().length < 2) {
+      newErrors.name = 'Name must be at least 2 characters'
+    }
+
+    if (!formData.email.trim()) {
+      newErrors.email = 'Email is required'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Please enter a valid email address'
+    }
+
+    if (!formData.message.trim()) {
+      newErrors.message = 'Message is required'
+    } else if (formData.message.trim().length < 10) {
+      newErrors.message = 'Message must be at least 10 characters'
+    }
+
+    if (formData.company && formData.company.trim().length > 0 && formData.company.trim().length < 2) {
+      newErrors.company = 'Company name must be at least 2 characters'
+    }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    if (!validateForm()) {
+      return
+    }
+
     setIsSubmitting(true)
 
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 1500))
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      })
 
-    setIsSubmitting(false)
-    setIsSubmitted(true)
+      if (!response.ok) {
+        throw new Error('Failed to submit')
+      }
+
+      setIsSubmitted(true)
+    } catch (error) {
+      alert('Failed to submit form. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
+    const { name, value } = e.target
+    setFormData({ ...formData, [name]: value })
+    if (errors[name]) {
+      setErrors({ ...errors, [name]: '' })
+    }
   }
+
+  const inputClass = (field: string) =>
+    `input-field ${errors[field] ? 'border-red-500 focus:border-red-500 focus:ring-red-500/30' : ''}`
 
   if (isSubmitted) {
     return (
@@ -110,7 +166,7 @@ export default function ContactPage() {
                   <div className="grid md:grid-cols-2 gap-6">
                     <div>
                       <label htmlFor="name" className="block text-sm font-medium text-slate-300 mb-2">
-                        Your Name *
+                        Your Name <span className="text-mint-400">*</span>
                       </label>
                       <input
                         type="text"
@@ -119,13 +175,14 @@ export default function ContactPage() {
                         required
                         value={formData.name}
                         onChange={handleChange}
-                        className="input-field"
+                        className={inputClass('name')}
                         placeholder="John Smith"
                       />
+                      {errors.name && <p className="mt-1 text-sm text-red-400">{errors.name}</p>}
                     </div>
                     <div>
                       <label htmlFor="email" className="block text-sm font-medium text-slate-300 mb-2">
-                        Email Address *
+                        Email Address <span className="text-mint-400">*</span>
                       </label>
                       <input
                         type="email"
@@ -134,9 +191,10 @@ export default function ContactPage() {
                         required
                         value={formData.email}
                         onChange={handleChange}
-                        className="input-field"
+                        className={inputClass('email')}
                         placeholder="john@company.com"
                       />
+                      {errors.email && <p className="mt-1 text-sm text-red-400">{errors.email}</p>}
                     </div>
                   </div>
 
@@ -150,9 +208,10 @@ export default function ContactPage() {
                       name="company"
                       value={formData.company}
                       onChange={handleChange}
-                      className="input-field"
+                      className={inputClass('company')}
                       placeholder="Acme Corporation"
                     />
+                    {errors.company && <p className="mt-1 text-sm text-red-400">{errors.company}</p>}
                   </div>
 
                   <div>
@@ -212,7 +271,7 @@ export default function ContactPage() {
 
                   <div>
                     <label htmlFor="message" className="block text-sm font-medium text-slate-300 mb-2">
-                      Tell Us About Your Project *
+                      Tell Us About Your Project <span className="text-mint-400">*</span>
                     </label>
                     <textarea
                       id="message"
@@ -221,9 +280,10 @@ export default function ContactPage() {
                       rows={5}
                       value={formData.message}
                       onChange={handleChange}
-                      className="input-field resize-none"
+                      className={inputClass('message')}
                       placeholder="Describe your business challenge, goals, or questions. The more context you provide, the better we can help."
                     />
+                    {errors.message && <p className="mt-1 text-sm text-red-400">{errors.message}</p>}
                   </div>
 
                   <button
